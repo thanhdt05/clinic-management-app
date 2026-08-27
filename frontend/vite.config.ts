@@ -18,6 +18,18 @@ export default defineConfig({
     }),
   ],
 
+  optimizeDeps: {
+    include: [
+      'vue',
+      'vue-router',
+      'pinia',
+      'axios',
+      'chart.js',
+      'primevue/usetoast',
+      'primevue/config',
+    ],
+  },
+
   resolve: {
     alias: {
       '@': fileURLToPath(

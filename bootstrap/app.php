@@ -26,11 +26,24 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'permission' => EnsurePermission::class,
         ]);
+        $middleware->api(prepend: [
+            \Illuminate\Routing\Middleware\ThrottleRequests::class.':api',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(function (\Illuminate\Http\Exceptions\ThrottleRequestsException $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => ExceptionMessage::TOO_MANY_REQUESTS,
+                    'errors' => [],
+                ], Response::HTTP_TOO_MANY_REQUESTS);
+            }
+        });
 
         $exceptions->render(function (ValidationException $e, Request $request) {
             if ($request->is('api/*') || $request->expectsJson()) {
@@ -70,6 +83,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     Response::HTTP_FORBIDDEN => ExceptionMessage::ACCESS_DENIED,
                     Response::HTTP_NOT_FOUND => ExceptionMessage::RESOURCE_NOT_FOUND,
                     Response::HTTP_METHOD_NOT_ALLOWED => ExceptionMessage::METHOD_NOT_ALLOWED,
+                    Response::HTTP_TOO_MANY_REQUESTS => ExceptionMessage::TOO_MANY_REQUESTS,
                     default => $e->getMessage() ?: ExceptionMessage::UNEXPECTED_SERVER_ERROR,
                 };
 
