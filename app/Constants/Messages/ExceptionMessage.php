@@ -14,5 +14,7 @@ final class ExceptionMessage
 
     public const METHOD_NOT_ALLOWED = 'Method not allowed';
 
+    public const TOO_MANY_REQUESTS = 'Too many requests. Please try again later.';
+
     public const UNEXPECTED_SERVER_ERROR = 'Unexpected server error';
 }
